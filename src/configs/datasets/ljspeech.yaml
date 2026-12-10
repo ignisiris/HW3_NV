@@ -1,0 +1,18 @@
+train:
+  _target_: src.datasets.LJSpeechDataset
+  data_dir: data/LJSpeech-1.1
+  split: train
+  sample_rate: ${mel.sample_rate}
+  hop_length: ${mel.hop_length}
+  segment_size: 8192
+  val_size: 100
+  seed: 42
+val:
+  _target_: src.datasets.LJSpeechDataset
+  data_dir: ${datasets.train.data_dir}
+  split: val
+  sample_rate: ${datasets.train.sample_rate}
+  hop_length: ${datasets.train.hop_length}
+  segment_size: ${datasets.train.segment_size}
+  val_size: ${datasets.train.val_size}
+  seed: ${datasets.train.seed}
