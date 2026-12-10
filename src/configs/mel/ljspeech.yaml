@@ -1,0 +1,9 @@
+_target_: src.transforms.LogMel
+sample_rate: 22050
+n_mels: 80
+n_fft: 1024
+win_length: 1024
+hop_length: 256
+f_min: 0
+f_max: 8000
+eps: 1.0e-5
