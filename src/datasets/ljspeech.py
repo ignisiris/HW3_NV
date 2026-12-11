@@ -27,8 +27,7 @@ class LJSpeechDataset(Dataset):
     def __getitem__(self, index):
         path = self.paths[index]
         audio, sr = load_audio(path)
-        if sr != self.sample_rate:
-            audio = torchaudio.functional.resample(audio, sr, self.sample_rate)
+        audio = torchaudio.functional.resample(audio, sr, self.sample_rate)
         segment = sample_segment(
             audio, self.segment_size, self.hop_length, self.is_train
         )

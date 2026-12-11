@@ -1,0 +1,7 @@
+defaults:
+  - hifigan
+  - _self_
+
+channels: 32
+residual_kernels: [3]
+dilations: [1]
