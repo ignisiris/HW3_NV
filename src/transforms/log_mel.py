@@ -1,3 +1,4 @@
+import torch.nn.functional as F
 import torchaudio
 from torch import nn
 
@@ -30,5 +31,8 @@ class LogMel(nn.Module):
         )
 
     def forward(self, audio):
-        features = self.mel(audio)
+        length = audio.size(-1)
+        if length <= self.mel.n_fft // 2:
+            audio = F.pad(audio, (0, self.mel.n_fft // 2 + 1 - length))
+        features = self.mel(audio)[..., : length // self.mel.hop_length + 1]
         return features.clamp_min(self.eps).log()

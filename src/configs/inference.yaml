@@ -1,13 +1,19 @@
 defaults:
-  - model: baseline
-  - metrics: example
-  - datasets: example_eval # we do not want to run inference on training data
-  - dataloader: example
-  - transforms: example
+  - datasets: custom_dir
   - _self_
-inferencer:
-  device_tensors: ["data_object", "labels"] # which tensors should be on device (ex. GPU)
-  device: auto # device name or "auto"
-  save_path: "example" # any name here, can be a dataset name
-  seed: 1
-  from_pretrained: "saved/model_best.pth" # path to the pretrained model
+
+checkpoint: saved/hifigan/model_best.pth
+text: null
+resynthesize: null
+output_dir: results/synthesis
+device: auto
+seed: 42
+acoustic:
+  _target_: src.acoustic.TextToMel
+  source: speechbrain/tts-tacotron2-ljspeech
+  savedir: saved/tacotron2
+  max_chars: 160
+
+hydra:
+  job:
+    chdir: false
