@@ -1,0 +1,6 @@
+_target_: src.model.Discriminator
+periods: [2, 3, 5, 7, 11]
+period_channels: [32, 128, 512, 1024, 1024]
+scales: 3
+scale_channels: [128, 128, 256, 512, 1024, 1024, 1024]
+scale_groups: [1, 4, 16, 16, 16, 16, 1]
