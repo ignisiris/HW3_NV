@@ -1,0 +1,3 @@
+_target_: src.loss.HiFiGANLoss
+feature_weight: 2.0
+mel_weight: 45.0
