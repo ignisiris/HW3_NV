@@ -1,0 +1,9 @@
+defaults:
+  - voice_features: conformer
+  - mel: vctk
+  - _self_
+
+data_dir: data/VCTK-Corpus-0.92
+output: data/vctk_paper
+device: cpu
+hop_length: 960

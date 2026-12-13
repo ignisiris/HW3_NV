@@ -1,0 +1,7 @@
+defaults:
+  - ljspeech
+  - _self_
+
+sample_rate: 24000
+hop_length: 240
+f_max: 12000
