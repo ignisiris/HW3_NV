@@ -28,6 +28,8 @@ def download(url, output):
 
 def prepare_dataset(source, output):
     output = Path(output)
+    if output.exists() and any(output.iterdir()):
+        raise FileExistsError(f"В папке {output} уже есть файлы. Укажите пустую папку")
     output.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(dir=output.parent) as tmp:
         tmp = Path(tmp)
@@ -43,7 +45,7 @@ def prepare_dataset(source, output):
             for p in (tmp / "dataset").rglob("transcriptions")
             if "__MACOSX" not in p.parts and any(p.glob("*.txt"))
         )
-        shutil.copytree(root, output)
+        shutil.copytree(root, output, dirs_exist_ok=True)
     return output.resolve()
 
 
