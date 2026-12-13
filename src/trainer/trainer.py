@@ -36,6 +36,7 @@ class Trainer:
         self.device = device
         self.config = config
         self.cfg_trainer = config.trainer
+        self.max_steps = self.cfg_trainer.get("max_steps")
         self.save_dir = save_dir
         self.logger = logger
         self.writer = writer
@@ -93,6 +94,8 @@ class Trainer:
                 totals.update({k: v.item() * audio.size(0) for k, v in losses.items()})
                 if is_train:
                     self.step += 1
+                    if self.step == self.max_steps:
+                        break
                     log_step = (
                         self.step == 1 or self.step % self.cfg_trainer.log_step == 0
                     )
@@ -124,6 +127,8 @@ class Trainer:
 
     def train(self):
         for epoch in range(self.start_epoch, self.cfg_trainer.n_epochs + 1):
+            if self.max_steps is not None and self.step >= self.max_steps:
+                break
             self._run_epoch(epoch, "train")
             val_metrics = self._run_epoch(epoch, "val")
             for scheduler in self.lr_schedulers.values():

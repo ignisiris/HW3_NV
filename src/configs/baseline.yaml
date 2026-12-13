@@ -17,6 +17,7 @@ lr_scheduler:
   gamma: 0.999
 trainer:
   n_epochs: 1000
+  max_steps: null
   log_step: 50
   device: auto
   seed: 42
