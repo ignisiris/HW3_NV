@@ -1,0 +1,18 @@
+train:
+  _target_: src.datasets.vctk.VCTKDataset
+  data_dir: data/vctk_paper
+  split: train
+  val_speakers: [p236, p237]
+  segment_size: 15360
+  hop_length: 960
+  pitch_per_frame: 4
+  test_speakers: [p240, p243, p254, p260, p270, p273]
+val:
+  _target_: src.datasets.vctk.VCTKDataset
+  data_dir: ${datasets.train.data_dir}
+  split: val
+  val_speakers: ${datasets.train.val_speakers}
+  segment_size: ${datasets.train.segment_size}
+  hop_length: ${datasets.train.hop_length}
+  pitch_per_frame: ${datasets.train.pitch_per_frame}
+  test_speakers: ${datasets.train.test_speakers}
