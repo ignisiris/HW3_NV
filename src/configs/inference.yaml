@@ -3,6 +3,7 @@ defaults:
   - _self_
 
 checkpoint: saved/hifigan/model_best.pth
+lowpass: false
 text: null
 resynthesize: null
 output_dir: results/synthesis

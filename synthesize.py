@@ -32,7 +32,18 @@ def save_audio(path, audio, sample_rate):
     sf.write(path, audio.reshape(-1).cpu().numpy(), sample_rate)
 
 
-def resynthesize(generator, frontend, source, output_dir, device, sample_rate):
+def generate_audio(generator, frontend, mel, lowpass):
+    audio = generator(mel)
+    if not lowpass:
+        return audio
+    rate = frontend.sample_rate
+    band_rate = round(2 * frontend.mel.mel_scale.f_max)
+    band = torchaudio.functional.resample(audio, rate, band_rate)
+    return torchaudio.functional.resample(band, band_rate, rate)[..., : audio.size(-1)]
+
+
+def resynthesize(generator, frontend, source, output_dir, device, lowpass):
+    sample_rate = frontend.sample_rate
     paths = audio_paths(source)
     for path in paths:
         output = output_dir / (path.stem + ".wav")
@@ -42,7 +53,9 @@ def resynthesize(generator, frontend, source, output_dir, device, sample_rate):
         original_length = audio.size(-1)
         audio = torchaudio.functional.resample(audio, sr, sample_rate)
         mel = frontend(audio.to(device))
-        generated = generator(mel)[0, :, : audio.size(-1)].cpu()
+        generated = generate_audio(generator, frontend, mel, lowpass)[
+            0, :, : audio.size(-1)
+        ].cpu()
         generated = torchaudio.functional.resample(generated, sample_rate, sr)
         save_audio(output, generated[..., :original_length], sr)
 
@@ -50,30 +63,40 @@ def resynthesize(generator, frontend, source, output_dir, device, sample_rate):
 @hydra.main(version_base=None, config_path="src/configs", config_name="inference")
 @torch.inference_mode()
 def main(config):
+    if config.text is not None and config.resynthesize is not None:
+        raise ValueError("Choose either text or resynthesize")
     torch.manual_seed(config.seed)
     device = resolve_device(config.device)
 
     generator, training_config = load_generator(config.checkpoint, device)
-    sample_rate = training_config["mel"]["sample_rate"]
 
     output_dir = Path(config.output_dir)
     output_dir.mkdir(parents=True, exist_ok=True)
+    frontend = instantiate(training_config["mel"]).to(device).eval()
     if config.resynthesize is not None:
-        frontend = instantiate(training_config["mel"]).to(device).eval()
         resynthesize(
-            generator, frontend, config.resynthesize, output_dir, device, sample_rate
+            generator,
+            frontend,
+            config.resynthesize,
+            output_dir,
+            device,
+            config.lowpass,
         )
         return
 
     if config.text is not None:
         dataset = [{"utterance_id": "prompt", "text": str(config.text)}]
-    else:
+    elif config.datasets.data_dir is not None:
         dataset = instantiate(config.datasets)
+    else:
+        raise ValueError("Specify text, datasets.data_dir or resynthesize")
     acoustic = instantiate(config.acoustic, device=device)
     for item in dataset:
         mel = acoustic(item["text"])
-        audio = generator(mel)
-        save_audio(output_dir / (item["utterance_id"] + ".wav"), audio, sample_rate)
+        audio = generate_audio(generator, frontend, mel, config.lowpass)
+        save_audio(
+            output_dir / (item["utterance_id"] + ".wav"), audio, frontend.sample_rate
+        )
 
 
 if __name__ == "__main__":

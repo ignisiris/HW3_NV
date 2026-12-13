@@ -16,6 +16,7 @@ class LogMel(nn.Module):
         eps,
     ):
         super().__init__()
+        self.sample_rate = sample_rate
         self.eps = eps
         self.mel = torchaudio.transforms.MelSpectrogram(
             sample_rate=sample_rate,
