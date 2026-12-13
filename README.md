@@ -31,12 +31,20 @@ python synthesize.py 'text="The library opens on Monday."' output_dir=results/pr
 
 ## Перенос голоса
 
-Сначала скачайте датасет командой выше. В `content` укажите запись с нужными словами, в `speaker` — образец голоса.
+Сначала скачайте датасет командой выше. Укажите путь к фразе в `content` и путь к образцу голоса в `speaker`.
 
 ```bash
 python download_resources.py --vc
 python convert.py content=data/course/gt_audio/termen.wav speaker=data/course/gt_audio/dla.wav
 ```
+
+Для пяти записей курса скрипт ниже создаёт все 20 пар из отчёта и считает NISQA и косинусное сходство эмбеддингов ECAPA.
+
+```bash
+python -m report.evaluate_vc
+```
+
+Аудио и `results.csv` сохранятся в `results/vc`.
 
 ## Обучение
 
@@ -47,7 +55,7 @@ python train.py trainer.n_epochs=308 trainer.max_steps=250000
 python train.py trainer.n_epochs=308 trainer.max_steps=250000 'discriminator.periods=[]' writer.run_name=msd_only
 ```
 
-Для дообучения возьмите веса HiFi-GAN, скачанные при установке. В контрольном запуске замените только обучающую выборку.
+Дообучение и контроль начинаются с одного чекпоинта HiFi-GAN. В контрольном запуске меняется только обучающая выборка. Для сравнения в отчёте я брала `checkpoint_last.pth` из `saved/adapted` и `saved/control` после 10 эпох.
 
 ```bash
 python prepare_predicted_mels.py data/LJSpeech-1.1
@@ -55,7 +63,7 @@ python train.py datasets=predicted_mel trainer.init_from=saved/pretrained/full_2
 python train.py datasets=predicted_mel datasets.train._target_=src.datasets.LJSpeechDataset trainer.init_from=saved/pretrained/full_250k/epoch_308.pth trainer.n_epochs=10 optimizer.lr=0.00005 writer.run_name=control
 ```
 
-Для HiFi-VC установите зависимости и скачайте веса из раздела «Перенос голоса». Распакуйте VCTK 0.92 в `data/VCTK-Corpus-0.92`. В демо используется 40-я эпоха.
+Для HiFi-VC скачайте веса из раздела «Перенос голоса». Распакуйте VCTK 0.92 в `data/VCTK-Corpus-0.92`. В демо используется 40-я эпоха.
 
 ```bash
 python prepare_vctk.py device=cuda
