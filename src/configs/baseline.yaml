@@ -23,3 +23,4 @@ trainer:
   seed: 42
   save_dir: saved
   resume_from: null
+  init_from: null

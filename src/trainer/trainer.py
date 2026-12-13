@@ -45,11 +45,20 @@ class Trainer:
         self.best_mel = float("inf")
         if self.cfg_trainer.resume_from is not None:
             self._resume_checkpoint(save_dir / self.cfg_trainer.resume_from)
+        elif self.cfg_trainer.init_from:
+            state = torch.load(
+                self.cfg_trainer.init_from, map_location="cpu", weights_only=True
+            )
+            self.model.load_state_dict(state["generator"])
 
     def process_batch(self, batch, is_train):
         audio = batch["audio"].to(self.device)
         real_mel = self.mel(audio.squeeze(1))
-        generated = self.model(real_mel)[..., : audio.size(-1)]
+        conditioning = batch.get("conditioning", {"mel": real_mel})
+        generated = self.model(
+            **{k: v.to(self.device) for k, v in conditioning.items()}
+        )
+        generated = generated[..., : audio.size(-1)]
 
         real_outputs = self.discriminator(audio)
         fake_outputs = self.discriminator(generated.detach())
