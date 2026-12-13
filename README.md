@@ -8,12 +8,7 @@ Run from the repository root with Python 3.12.
 python3.12 -m venv .venv
 source .venv/bin/activate
 python -m pip install -r requirements.txt
-```
-
-Extract [LJSpeech 1.1](https://keithito.com/LJ-Speech-Dataset/) into `data/LJSpeech-1.1/` so that WAV files are in `data/LJSpeech-1.1/wavs/`. Train the vocoder to create the default checkpoint at `saved/hifigan/model_best.pth`.
-
-```bash
-python train.py
+python download_resources.py
 ```
 
 ## Inference
