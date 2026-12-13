@@ -13,6 +13,7 @@ acoustic:
   source: speechbrain/tts-tacotron2-ljspeech
   savedir: saved/tacotron2
   max_chars: 160
+  normalize: true
 
 hydra:
   job:
