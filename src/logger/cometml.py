@@ -1,6 +1,4 @@
 class CometMLWriter:
-    """Track scalar metrics and listen to real and generated speech in Comet."""
-
     def __init__(
         self, project_config, project_name, workspace, run_name, run_id, mode, save_dir
     ):

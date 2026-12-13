@@ -4,28 +4,22 @@ import torch
 from hydra.utils import instantiate
 from omegaconf import OmegaConf
 
+from src.datasets.data_utils import get_dataloaders
 from src.trainer import Trainer
 from src.utils.init_utils import (
     resolve_device,
     set_random_seed,
     setup_saving_and_logging,
 )
+from src.utils.io_utils import ROOT_PATH
 
 
 @hydra.main(version_base=None, config_path="src/configs", config_name="baseline")
 def main(config):
-    """Train HiFi-GAN on mel spectrograms extracted from real recordings."""
+    device = torch.device(resolve_device(config.trainer.device))
     set_random_seed(config.trainer.seed)
-    device = resolve_device(config.trainer.device)
+    dataloaders = get_dataloaders(config, device)
 
-    dataloaders = {}
-    for part, dataset in config.datasets.items():
-        dataloaders[part] = instantiate(
-            config.dataloader,
-            dataset=instantiate(dataset),
-            shuffle=part == "train",
-            pin_memory=torch.device(device).type == "cuda",
-        )
     model = instantiate(config.model).to(device)
     discriminator = instantiate(config.discriminator).to(device)
     mel = instantiate(config.mel).to(device)
@@ -43,7 +37,8 @@ def main(config):
         for name, optimizer in optimizers.items()
     }
 
-    save_dir, run_id, logger = setup_saving_and_logging(config)
+    save_dir = ROOT_PATH / config.trainer.save_dir / config.writer.run_name
+    run_id, logger = setup_saving_and_logging(config, save_dir)
     writer = instantiate(
         config.writer,
         project_config=OmegaConf.to_container(config, resolve=True),

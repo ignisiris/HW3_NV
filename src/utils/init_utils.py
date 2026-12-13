@@ -6,7 +6,6 @@ import torch
 from omegaconf import OmegaConf
 
 from src.logger.logger import setup_logging
-from src.utils.io_utils import ROOT_PATH
 
 
 def resolve_device(device):
@@ -23,8 +22,7 @@ def set_random_seed(seed):
     random.seed(seed)
 
 
-def setup_saving_and_logging(config):
-    save_dir = ROOT_PATH / config.trainer.save_dir / config.writer.run_name
+def setup_saving_and_logging(config, save_dir):
     if config.trainer.resume_from is None:
         save_dir.mkdir(parents=True, exist_ok=False)
         run_id = uuid4().hex
@@ -33,4 +31,4 @@ def setup_saving_and_logging(config):
     else:
         run_id = (save_dir / "run_id.txt").read_text().strip()
 
-    return save_dir, run_id, setup_logging(save_dir)
+    return run_id, setup_logging(save_dir)

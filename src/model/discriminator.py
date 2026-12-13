@@ -3,6 +3,14 @@ from torch import nn
 from torch.nn.utils.parametrizations import spectral_norm, weight_norm
 
 
+def _scores_and_features(x, layers, output_conv):
+    features = []
+    for layer in layers:
+        x = layer(x)
+        features.append(x)
+    return output_conv(x).flatten(1), features
+
+
 class PeriodDiscriminator(nn.Module):
     def __init__(self, period, channels):
         super().__init__()
@@ -27,11 +35,7 @@ class PeriodDiscriminator(nn.Module):
             mode = "reflect" if length > pad else "replicate"
             audio = F.pad(audio, (0, pad), mode=mode)
         x = audio.reshape(batch, channels, -1, self.period)
-        features = []
-        for layer in self.layers:
-            x = layer(x)
-            features.append(x)
-        return self.output_conv(x).flatten(1), features
+        return _scores_and_features(x, self.layers, self.output_conv)
 
 
 class ScaleDiscriminator(nn.Module):
@@ -57,12 +61,7 @@ class ScaleDiscriminator(nn.Module):
         self.output_conv = normalize(nn.Conv1d(in_channels, 1, 3, padding=1))
 
     def forward(self, audio):
-        x = audio
-        features = []
-        for layer in self.layers:
-            x = layer(x)
-            features.append(x)
-        return self.output_conv(x).flatten(1), features
+        return _scores_and_features(audio, self.layers, self.output_conv)
 
 
 class Discriminator(nn.Module):
