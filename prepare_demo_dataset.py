@@ -4,13 +4,12 @@ import shutil
 import tempfile
 from pathlib import Path
 from urllib.parse import urlencode, urlparse
-from urllib.request import urlopen
 from zipfile import ZipFile
 
-from src.utils.io_utils import ROOT_PATH
+from src.utils.io_utils import ROOT_PATH, download
 
 
-def download(url, output):
+def dataset_url(url):
     if urlparse(url).hostname in {
         "yadi.sk",
         "disk.yandex.ru",
@@ -20,10 +19,8 @@ def download(url, output):
         query = urlencode({"public_key": url})
         url = f"https://cloud-api.yandex.net/v1/disk/public/resources/download?{query}"
     if urlparse(url).hostname == "cloud-api.yandex.net":
-        with urlopen(url, timeout=120) as response:
-            url = json.load(response)["href"]
-    with urlopen(url, timeout=120) as source, output.open("wb") as target:
-        shutil.copyfileobj(source, target)
+        return json.loads(download(url))["href"]
+    return url
 
 
 def prepare_dataset(source, output):
@@ -35,7 +32,7 @@ def prepare_dataset(source, output):
         tmp = Path(tmp)
         if urlparse(source).scheme:
             archive = tmp / "dataset.zip"
-            download(source, archive)
+            download(dataset_url(source), archive)
         else:
             archive = Path(source)
         with ZipFile(archive) as dataset:

@@ -104,6 +104,8 @@ ENV/
 data/
 input/
 saved/
+/asr.nemo
+/results/
 wandb/
 .cometml-runs/
 outputs/
