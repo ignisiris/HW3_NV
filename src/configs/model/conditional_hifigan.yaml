@@ -1,0 +1,9 @@
+_target_: src.model.conditional_hifigan.ConditionalHiFiGAN
+feature_dim: 512
+pitch_dim: 64
+reference_dim: 192
+speaker_dim: 64
+channels: 512
+upsample_rates: [10, 8, 4, 3]
+residual_kernels: [3, 7, 11]
+dilations: [1, 3, 5]
