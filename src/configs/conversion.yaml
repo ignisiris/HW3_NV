@@ -1,0 +1,5 @@
+checkpoint: saved/hifivc_paper/model_best.pth
+content: ???
+speaker: ???
+output: results/converted.wav
+device: cpu
