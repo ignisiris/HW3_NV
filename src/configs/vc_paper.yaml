@@ -1,0 +1,20 @@
+defaults:
+  - baseline
+  - voice_features: conformer
+  - override datasets: vctk_paper
+  - override model: conditional_hifigan
+  - override loss: hifivc
+  - override mel: vctk
+  - _self_
+
+optimizer:
+  _target_: torch.optim.Adam
+lr_scheduler:
+  gamma: 0.995
+trainer:
+  n_epochs: 120
+dataloader:
+  batch_size: 32
+  num_workers: 2
+writer:
+  run_name: hifivc_paper

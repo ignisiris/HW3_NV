@@ -58,6 +58,9 @@ class Trainer:
         generated = self.model(
             **{k: v.to(self.device) for k, v in conditioning.items()}
         )
+        speaker_params = ()
+        if isinstance(generated, tuple):
+            generated, *speaker_params = generated
         generated = generated[..., : audio.size(-1)]
 
         real_outputs = self.discriminator(audio)
@@ -76,7 +79,7 @@ class Trainer:
 
         fake_mel = self.mel(generated.squeeze(1))
         losses = self.criterion.generator_loss(
-            real_outputs, fake_outputs, real_mel, fake_mel
+            real_outputs, fake_outputs, real_mel, fake_mel, *speaker_params
         )
         if is_train:
             optimizer_gen = self.optimizers["generator"]
