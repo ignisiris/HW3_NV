@@ -1,0 +1,3 @@
+_target_: src.transforms.conformer_features.ConformerFeatures
+checkpoint: asr.nemo
+speaker_source: speechbrain/spkrec-ecapa-voxceleb
