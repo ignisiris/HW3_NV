@@ -34,7 +34,6 @@ python synthesize.py 'text="The library opens on Monday."' output_dir=results/pr
 Сначала скачайте датасет командой выше. В `content` укажите запись с нужными словами, в `speaker` — образец голоса.
 
 ```bash
-python -m pip install -r requirements-vc.txt
 python download_resources.py --vc
 python convert.py content=data/course/gt_audio/termen.wav speaker=data/course/gt_audio/dla.wav
 ```
