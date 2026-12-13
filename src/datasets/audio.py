@@ -18,4 +18,4 @@ def sample_segment(audio, segment_size, hop_length, is_train):
 
     start = frame * hop_length
     segment = audio[..., start : start + segment_size]
-    return F.pad(segment, (0, segment_size - segment.size(-1)))
+    return F.pad(segment, (0, segment_size - segment.size(-1))), frame

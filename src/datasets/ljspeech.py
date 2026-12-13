@@ -24,11 +24,15 @@ class LJSpeechDataset(Dataset):
     def __len__(self):
         return len(self.paths)
 
-    def __getitem__(self, index):
+    def get_segment(self, index):
         path = self.paths[index]
         audio, sr = load_audio(path)
         audio = torchaudio.functional.resample(audio, sr, self.sample_rate)
-        segment = sample_segment(
+        segment, frame = sample_segment(
             audio, self.segment_size, self.hop_length, self.is_train
         )
-        return {"audio": segment, "utterance_id": path.stem}
+        return {"audio": segment, "utterance_id": path.stem}, frame
+
+    def __getitem__(self, ind):
+        item, _ = self.get_segment(ind)
+        return item

@@ -1,0 +1,8 @@
+defaults:
+  - ljspeech
+  - _self_
+
+train:
+  _target_: src.datasets.predicted_mel.PredictedMelDataset
+val:
+  _target_: src.datasets.predicted_mel.PredictedMelDataset
