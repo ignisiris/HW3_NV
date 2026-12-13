@@ -1,0 +1,4 @@
+_target_: src.loss.hifivc_loss.HiFiVCLoss
+mel_weight: 45.0
+feature_weight: 1.0
+speaker_weight: 0.01
