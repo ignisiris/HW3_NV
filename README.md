@@ -15,10 +15,8 @@ python download_resources.py
 
 ### На датасете
 
-Вместо `YANDEX_DISK_URL` укажите публичную ссылку на ZIP-архив с датасетом на Яндекс Диске.
-
 ```bash
-python prepare_demo_dataset.py 'YANDEX_DISK_URL' --output data/course
+python prepare_demo_dataset.py 'https://disk.360.yandex.ru/d/Mzh9T9OEZKSsww' --output data/course
 python synthesize.py datasets.data_dir=data/course output_dir=results/course
 ```
 
