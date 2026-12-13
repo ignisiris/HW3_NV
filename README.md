@@ -1,8 +1,8 @@
 # HW3 · Neural Vocoder
 
-## Installation
+## Установка
 
-Run from the repository root with Python 3.12.
+Команды запускаются из корня проекта с Python 3.12.
 
 ```bash
 python3.12 -m venv .venv
@@ -11,18 +11,18 @@ python -m pip install -r requirements.txt
 python download_resources.py
 ```
 
-## Inference
+## Синтез речи
 
-### Dataset
+### На датасете
 
-Replace `YANDEX_DISK_URL` with the public link to the dataset ZIP.
+Вместо `YANDEX_DISK_URL` укажите публичную ссылку на ZIP-архив с датасетом на Яндекс Диске.
 
 ```bash
 python prepare_demo_dataset.py 'YANDEX_DISK_URL' --output data/course
 python synthesize.py datasets.data_dir=data/course output_dir=results/course
 ```
 
-### Text
+### По тексту
 
 ```bash
 python synthesize.py 'text="The library opens on Monday."' output_dir=results/prompt
